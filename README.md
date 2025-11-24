@@ -98,3 +98,53 @@ flowchart LR
 ---
 
 ## 🏗 Model Architecture
+
+```mermaid
+flowchart TB
+    I["Input Clip<br/>(B, T=16, C=3, H=64, W=64)"] --> R["Reshape → (B·T, 3, 64, 64)"]
+    R --> C1["Conv2d 3→32, k3, pad1<br/>ReLU → MaxPool2d(2)"]
+    C1 --> C2["Conv2d 32→64, k3, pad1<br/>ReLU → MaxPool2d(2)"]
+    C2 --> RS["Reshape → (B, T, 64×16×16)"]
+    RS --> L["LSTM<br/>hidden_size=128, batch_first"]
+    L --> LAST["Take last timestep<br/>(B, 128)"]
+    LAST --> FC["Linear 128 → 4"]
+    FC --> OUT["Class logits<br/>aggressive · idle · normal · panic"]
+```
+
+<details>
+<summary><b>📋 Full <code>torchinfo</code> summary</b></summary>
+
+```
+==========================================================================================
+Layer (type:depth-idx)                   Output Shape              Param #
+==========================================================================================
+CNNLSTM                                  [1, 4]                    --
+├─Sequential: 1-1                        [16, 64, 16, 16]          --
+│    └─Conv2d: 2-1                       [16, 32, 64, 64]          896
+│    └─ReLU: 2-2                         [16, 32, 64, 64]          --
+│    └─MaxPool2d: 2-3                    [16, 32, 32, 32]          --
+│    └─Conv2d: 2-4                       [16, 64, 32, 32]          18,496
+│    └─ReLU: 2-5                         [16, 64, 32, 32]          --
+│    └─MaxPool2d: 2-6                    [16, 64, 16, 16]          --
+├─LSTM: 1-2                              [1, 16, 128]              8,455,168
+├─Linear: 1-3                            [1, 4]                    516
+==========================================================================================
+Total params: 8,475,076
+Trainable params: 8,475,076
+Non-trainable params: 0
+==========================================================================================
+```
+
+</details>
+
+### Hyperparameters
+
+| Hyperparameter | Value |
+|---|---|
+| Batch size | 16 |
+| Max epochs | 10 |
+| Learning rate | 0.0005 (Adam) |
+| Early stopping patience | 5 epochs |
+| Sequence length | 16 frames/clip |
+| Frame size | 64 × 64 |
+| Loss function | CrossEntropyLoss |
