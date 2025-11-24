@@ -258,3 +258,43 @@ Frames within each class folder are grouped into consecutive, non-overlapping wi
 ## 📚 Related Work & Datasets
 
 This project trains on a **custom, self-collected aerial-video dataset** (not included in this repo). For readers looking for large-scale public benchmarks on drone-based crowd analysis:
+
+- **[VisDrone / DroneCrowd](https://github.com/VisDrone/DroneCrowd?tab=readme-ov-file#dataset)** — a large-scale drone-crowd benchmark with 112 video sequences (33,600 frames at 1920×1080) across 70 scenarios, ~20,800 trajectories and 4.8M annotated head points. It targets density-map estimation, person localization, and trajectory tracking (rather than clip-level behavior classification) via the proposed STANet/STNNet architectures.
+
+  ```bibtex
+  @inproceedings{dronecrowd_cvpr2021,
+    author    = {Longyin Wen and Dawei Du and others},
+    title     = {Detection, Tracking, and Counting Meets Drones in Crowds: A Benchmark},
+    booktitle = {CVPR},
+    year      = {2021}
+  }
+  ```
+
+---
+
+## ⚠️ Known Issues
+
+- **Confusion-matrix label swap** — `evaluate_model()` plots use `target_names=["aggressive", "idle", "panic", "normal"]`, but the true label order (fixed by `sorted(os.listdir(DATA_DIR))`) is `aggressive, idle, normal, panic`. This swaps the "panic" and "normal" names in the printed classification report and confusion matrix plots. The inference cells further down use the correct order.
+- **Hardcoded local paths** — `DATA_DIR`, `TEST_SEQ_DIR`, and the frame-extraction example paths all point to a specific machine (`C:\Users\hp\Desktop\...`) and need to be changed before running elsewhere.
+- **No dataset included** — the `crowd_behavior_data` folder isn't part of this repo, so the notebook can't be re-run end-to-end without supplying your own clips.
+- **No environment/requirements file** — dependencies are inferred from the notebook's imports (see [Getting Started](#-getting-started)).
+- **Small dataset** — 72 total sequences (12 in the test split) means the reported accuracy is indicative, not a robust benchmark.
+
+---
+
+## 👥 Team
+
+Group project for NUST — MCS, Semester 6.
+
+| # | Name | Role |
+|---|---|---|
+| 1 | Muhammad Usman | Team Lead |
+| 2 | Muhammad Aitazaz Ahsan | Member |
+| 3 | Imran Tahir | Member |
+| 4 | Shaheer Khan | Member |
+| 5 | Naveed Ahmad | Member |
+| 6 | Nimra Muqaddas | Member |
+
+*(Full contact details in [`Group Members names.txt`](Group%20Members%20names.txt).)*
+
+</content>
