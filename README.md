@@ -198,3 +198,63 @@ CrowdBehaviourAnalysis/
 │   └── test_confusion_matrix.png
 └── README.md
 ```
+
+---
+
+## 🚀 Getting Started
+
+### 1. Install dependencies
+
+```bash
+pip install torch torchvision torchinfo opencv-python pillow numpy matplotlib scikit-learn tqdm
+```
+
+### 2. Point the notebook at your dataset
+
+Open the notebook and update the config cell:
+
+```python
+DATA_DIR = r"path/to/crowd_behavior_data"   # see Dataset Format below
+BATCH_SIZE = 16
+EPOCHS = 10
+LEARNING_RATE = 0.0005
+SEQUENCE_LENGTH = 16
+```
+
+### 3. Run it
+
+Run the notebook top to bottom. Training checkpoints the best model to `best_model.pth` whenever validation loss improves, and stops early if it doesn't improve for 5 straight epochs. If `best_model.pth` already exists, the notebook loads it instead of retraining.
+
+### 4. Run inference on a new clip
+
+The **"Testing on External Inputs"** section loads a folder of exactly 16 ordered frames and predicts its class:
+
+```python
+TEST_SEQ_DIR = r"path/to/16_frame_folder"
+MODEL_PATH = "best_model.pth"
+```
+
+---
+
+## 🗂 Dataset Format
+
+`CrowdBehaviorDataset` expects one folder per class, each containing ordered frame images. Folders are sorted alphabetically to assign label indices:
+
+```
+crowd_behavior_data/
+├── aggressive/   → label 0
+│   ├── frame_0001.jpg
+│   ├── frame_0002.jpg
+│   └── ...
+├── idle/         → label 1
+├── normal/       → label 2
+└── panic/        → label 3
+```
+
+Frames within each class folder are grouped into consecutive, non-overlapping windows of `SEQUENCE_LENGTH` (16) frames — each window becomes one training sample. Use the notebook's `extract_frames()` and `rename_files_with_extension()` helpers to turn a raw video into a properly named frame folder.
+
+---
+
+## 📚 Related Work & Datasets
+
+This project trains on a **custom, self-collected aerial-video dataset** (not included in this repo). For readers looking for large-scale public benchmarks on drone-based crowd analysis:
