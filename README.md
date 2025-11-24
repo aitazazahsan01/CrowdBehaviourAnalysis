@@ -48,3 +48,53 @@ This project was built as an ANN/deep-learning coursework project (NUST MCS, Sem
 Everything — data loading, model definition, training, evaluation and ad-hoc inference — lives in a single notebook: [`Crowd_Behavior_Analysis_CNN_LSTM.ipynb`](Crowd_Behavior_Analysis_CNN_LSTM.ipynb).
 
 ---
+
+## 🎮 Live Demo
+
+A Gradio-based demo of this project is deployed on Hugging Face Spaces:
+
+**👉 [huggingface.co/spaces/usman-khn/Crowd-Behavior-Detection](https://huggingface.co/spaces/usman-khn/Crowd-Behavior-Detection)**
+
+Upload a clip or a 16-frame image sequence and get a predicted crowd-behavior class without running the notebook locally. Below is a real run against the live Space using one of this repo's test sequences:
+
+<table>
+<tr>
+<td><img src="assets/live_demo_upload.png" alt="Live demo upload screen"/></td>
+<td><img src="assets/live_demo_files.png" alt="Live demo with 16 frames uploaded"/></td>
+<td><img src="assets/live_demo_result.png" alt="Live demo prediction result"/></td>
+</tr>
+<tr>
+<td align="center"><sub>1. Upload screen</sub></td>
+<td align="center"><sub>2. 16-frame sequence uploaded</sub></td>
+<td align="center"><sub>3. Prediction: <b>aggressive</b> (97%)</sub></td>
+</tr>
+</table>
+
+---
+
+## ⚙️ How It Works
+
+```mermaid
+flowchart LR
+    A["🎥 Raw Drone / CCTV Video"] --> B["Frame Extraction<br/>(OpenCV, 1 frame/sec)"]
+    B --> C["Frame Renaming &<br/>Ordering"]
+    C --> D["16-Frame Sequence<br/>Resize 64×64 · ToTensor"]
+    D --> E["CNN Encoder<br/>(per-frame features)"]
+    E --> F["LSTM<br/>(temporal aggregation)"]
+    F --> G["Fully Connected + Softmax"]
+    G --> H{{"Predicted Behavior"}}
+    H --> H1["Aggressive"]
+    H --> H2["Idle"]
+    H --> H3["Normal"]
+    H --> H4["Panic"]
+```
+
+1. **Frame extraction** — `extract_frames()` pulls frames from a source video at a fixed interval using OpenCV.
+2. **Dataset assembly** — `CrowdBehaviorDataset` walks class-labeled folders, groups frames into non-overlapping 16-frame clips, and resizes/tensorizes them.
+3. **Spatial encoding** — a small 2-layer CNN extracts features from every frame independently.
+4. **Temporal reasoning** — an LSTM consumes the per-frame feature sequence and summarizes it into a single hidden state.
+5. **Classification** — a linear layer maps the final LSTM hidden state to 4 class logits.
+
+---
+
+## 🏗 Model Architecture
